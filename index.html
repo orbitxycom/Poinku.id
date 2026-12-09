@@ -37,7 +37,7 @@
     flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #e2e2e6;
     background: #f2f2f4; color: #1f1f24; display: grid; place-items: center; font-weight: 800;
   }
-  .cari input::-webkit-search-cancel-button {
+  .cari input::-webkit-search-cancel-button, .halaman-cari input::-webkit-search-cancel-button {
     -webkit-appearance: none; appearance: none; width: 16px; height: 16px; flex: none; cursor: pointer;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") center / contain no-repeat;
   }
@@ -66,6 +66,16 @@
   body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .cari input { -webkit-user-select: text; user-select: text; }
   img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
+  .cari { cursor: pointer; }
+  .halaman-cari { display: none; position: fixed; inset: 0; z-index: 100; background: #fff; overflow-y: auto; }
+  .halaman-cari.buka { display: block; }
+  .halaman-cari > div { max-width: 480px; margin: 0 auto; padding: 14px 16px 24px; }
+  .kepala-cari { display: flex; align-items: center; gap: 14px; }
+  .kembali { width: 36px; height: 36px; margin-left: -6px; border: 0; background: none; color: var(--teks); display: grid; place-items: center; cursor: pointer; }
+  .kepala-cari h2 { font-size: 20px; font-weight: 800; }
+  .kotak-cari { display: flex; align-items: center; gap: 8px; height: 44px; margin-top: 16px; padding: 0 14px; border: 1.5px solid var(--teks); border-radius: 99px; background: #f8f8f8; }
+  .kotak-cari input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--teks); font: inherit; caret-color: #000; -webkit-user-select: text; user-select: text; }
+  .tidak-ada { margin-top: 56px; text-align: center; font-size: 15px; color: #5c5c66; }
 </style>
 </head>
 <body>
@@ -77,7 +87,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
           <circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>
         </svg>
-        <input type="search" placeholder="Cari di sini..." aria-label="Cari">
+        <input type="search" placeholder="Cari di sini..." aria-label="Cari" readonly>
       </label>
 
       <!-- Ganti dengan foto: <img class="avatar" src="foto.jpg" alt="Profil"> -->
@@ -114,6 +124,21 @@
   <!-- BAGIAN BERIKUTNYA DI SINI -->
 
 </div>
+
+  <!-- HALAMAN PENCARIAN (muncul saat kolom cari ditekan) -->
+  <section class="halaman-cari" aria-label="Pencarian">
+    <div>
+      <div class="kepala-cari">
+        <button class="kembali" type="button" aria-label="Kembali"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
+        <h2>Pencarian</h2>
+      </div>
+      <label class="kotak-cari">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+        <input type="search" placeholder="Cari di sini..." aria-label="Cari" enterkeyhint="search">
+      </label>
+      <p class="tidak-ada" hidden>Maaf, tidak ditemukan</p>
+    </div>
+  </section>
 <script>
   // latar baris pencarian jadi putih saat halaman di-scroll
   const baris = document.querySelector('.baris-atas');
@@ -130,6 +155,28 @@
   addEventListener('contextmenu', e => { if (!e.target.closest('input')) e.preventDefault(); });
   addEventListener('dragstart', e => e.preventDefault());
   addEventListener('selectstart', e => { if (!e.target.closest?.('input')) e.preventDefault(); });
+  // halaman pencarian: buka saat kolom cari ditekan, tutup dengan panah / tombol kembali HP
+  const halaman = document.querySelector('.halaman-cari');
+  const kolomCari = halaman.querySelector('input');
+  const pesan = halaman.querySelector('.tidak-ada');
+  function buka() {
+    if (halaman.classList.contains('buka')) return;
+    halaman.classList.add('buka');
+    document.body.style.overflow = 'hidden';
+    try { history.pushState({ cari: 1 }, ''); } catch (e) {}
+    kolomCari.focus();
+  }
+  function tutup() { pesan.hidden = true; halaman.classList.remove('buka'); document.body.style.overflow = ''; }
+  function kembali() { if (history.state && history.state.cari) history.back(); else tutup(); }
+  document.querySelector('.cari').addEventListener('click', buka);
+  halaman.querySelector('.kembali').addEventListener('click', kembali);
+  // setelah dicari (tekan Enter / tombol cari di keyboard) tampilkan teks tidak ditemukan
+  kolomCari.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && kolomCari.value.trim()) { pesan.hidden = false; kolomCari.blur(); }
+  });
+  kolomCari.addEventListener('input', () => { pesan.hidden = true; });
+  addEventListener('popstate', tutup);
+  addEventListener('keydown', e => { if (e.key === 'Escape') kembali(); });
 </script>
 </body>
 </html>
