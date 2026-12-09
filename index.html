@@ -41,6 +41,20 @@
     -webkit-appearance: none; appearance: none; width: 16px; height: 16px; flex: none; cursor: pointer;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") center / contain no-repeat;
   }
+  .dompet {
+    position: relative; z-index: 1; display: flex; align-items: center; gap: 2px;
+    width: calc(100% - 40px); max-width: 390px; margin: -26px auto 16px; padding: 9px 8px 9px 12px;
+    border-radius: 16px; background: #fff; box-shadow: 0 4px 16px rgba(31,31,36,.10);
+  }
+  .dompet svg { width: 17px; height: 17px; }
+  .ikon-dompet { flex: none; width: 32px; height: 32px; margin-right: 6px; border-radius: 10px; background: #f2f2f4; display: grid; place-items: center; }
+  .saldo { flex: 1; min-width: 0; font-size: 11px; color: #6b6b73; }
+  .saldo strong { display: flex; align-items: center; gap: 5px; font-size: 14px; color: var(--teks); }
+  .saldo button { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--teks); color: #fff; font: 800 12px/1 sans-serif; display: grid; place-items: center; }
+  .menu { position: relative; width: 50px; border: 0; background: none; color: var(--teks); font-family: inherit; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .menu i { width: 30px; height: 30px; border-radius: 10px; background: #f2f2f4; display: grid; place-items: center; }
+  .menu b { position: absolute; top: -5px; right: 4px; min-width: 15px; border-radius: 99px; background: #d92d3a; color: #fff; font-size: 9px; line-height: 15px; }
+  @media (max-width: 340px) { .ikon-dompet { display: none; } }
 </style>
 </head>
 <body>
@@ -63,6 +77,18 @@
     <span>Taruh foto di sini (banner.jpg)</span>
     <img src="banner.jpg" alt="" onerror="this.remove()">
   </header>
+
+  <!-- KOTAK SALDO -->
+  <section class="dompet">
+    <div class="ikon-dompet"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7l12-3v3M16 13.5h1"/></svg></div>
+    <div class="saldo">
+      <strong>Rp109 <button type="button" aria-label="Isi saldo">+</button></strong>
+      <span>10 coins</span>
+    </div>
+    <button class="menu" type="button"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></i>Bayar</button>
+    <button class="menu" type="button"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"/></svg></i>Riwayat</button>
+    <button class="menu" type="button"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></i>Lainnya<b>8</b></button>
+  </section>
 
   <!-- BAGIAN BERIKUTNYA DI SINI -->
 
