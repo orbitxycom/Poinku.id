@@ -18,9 +18,34 @@
   .wks-bar { flex: none; width: 3px; border-radius: 3px; background: color-mix(in srgb, var(--fill-on, #17181a) 32%, var(--fill-slab, #fff)); transform-origin: 50% 50%; transition: background-color 160ms ease; }
   .wks-bar[data-on] { background: var(--fill-on, #17181a); }
   .wks-value { min-width: 3ch; font-size: 14px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--fill-on, #17181a) 72%, var(--fill-slab, #fff)); }
+  .tst { position: relative; font-family: var(--font-ui, system-ui, sans-serif); color: var(--fill-on, var(--ink)); --tst-mute: color-mix(in srgb, var(--fill-on, #17181a) 52%, var(--fill-slab, #ffffff)); --tst-wash: color-mix(in srgb, var(--fill-on, #17181a) 6%, var(--fill-slab, #ffffff)); }
+  .tst-toast { position: absolute; left: 0; top: 0; width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; border-radius: var(--tst-r); background: var(--fill-slab, #ffffff); transform-origin: 50% 0; transition: background-color 220ms ease, box-shadow 220ms ease; }
+  .tst:not([data-open]) .tst-toast:not([data-front]) { background: color-mix(in srgb, var(--fill-on, #17181a) 6%, var(--fill-slab, #ffffff)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--fill-on, #17181a) 6%, transparent); }
+  [data-stroke="on"] .tst-toast { box-shadow: 0 0 0 1px var(--pane-edge); }
+  .tst-toast > * { transition: opacity 220ms ease; }
+  .tst:not([data-open]) .tst-toast:not([data-front]) > * { opacity: 0; }
+  .tst-icon { flex: none; display: grid; place-items: center; }
+  .tst-toast[data-kind="success"] .tst-icon { color: #1f9d55; }
+  .tst-toast[data-kind="error"] .tst-icon { color: #e5484d; }
+  .tst-toast[data-kind="warning"] .tst-icon { color: #e09a12; }
+  .tst-toast[data-kind="info"] .tst-icon { color: var(--tst-mute); }
+  .tst-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .tst-text b { font-size: 14px; font-weight: 500; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+  .tst-text span { font-size: 13px; line-height: 17px; color: var(--tst-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0em; }
+  .tst-act { flex: none; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--tst-wash); color: inherit; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: scale 160ms cubic-bezier(0.22, 1, 0.36, 1); letter-spacing: 0em; }
+  .tst-act:active { scale: 0.96; }
+  .tst-x { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 999px; background: none; color: var(--tst-mute); cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
+  .tst-x:hover { background: var(--tst-wash); color: var(--fill-on, var(--ink)); }
+  .tst-act:focus-visible, .tst-x:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--signal, #2231dd); }
+  .tst { position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); right: 16px; width: min(360px, calc(100% - 32px)); height: 84px; text-align: left; --fill-on: #fff; --fill-slab: #1c1d20; --tst-r: 16px; z-index: 5; transform: translateX(calc(100% + 24px)); visibility: hidden; transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 420ms; }
+  .tst[data-show] { transform: none; visibility: visible; transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .tst[data-open] { height: 208px; }
+  .tst .tst-toast { height: 64px; transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, box-shadow 220ms ease; }
+  @media (prefers-reduced-motion: reduce) { .tst, .tst .tst-toast { transition: none; } }
 </style>
 </head>
 <body>
+  <div class="tst" aria-live="polite"></div>
   <main>
     <h1>Berapa usiamu?</h1>
     <div class="wks">
@@ -29,6 +54,43 @@
     </div>
   </main>
   <script>
+    const tst = document.querySelector('.tst');
+    const notes = [
+      ['warning', '!', 'Usia kamu 1–13 tahun', 'Kamu perlu izin orang tua.'],
+      ['info', 'i', 'Ajak orang tua', 'Minta mereka menemani daftar.'],
+      ['error', '×', 'Belum bisa lanjut sendiri', 'Tunggu persetujuan dulu.']
+    ];
+    let young = false;
+
+    function layout() {
+      const open = tst.hasAttribute('data-open');
+      [...tst.children].forEach((t, i) => {
+        t.style.zIndex = 3 - i;
+        t.toggleAttribute('data-front', i === 0);
+        t.style.transform = open ? `translateY(${i * 72}px)` : `translateY(${i * 10}px) scale(${1 - i * 0.05})`;
+      });
+    }
+    function fan(open) { tst.toggleAttribute('data-open', open); layout(); }
+    function toasts(show) {
+      if (show === young) return;
+      young = show;
+      if (show) {
+        tst.innerHTML = notes.map(([kind, icon, title, text]) => `<div class="tst-toast" data-kind="${kind}"><i class="tst-icon" aria-hidden="true" style="font-style:normal;font-weight:700;width:16px">${icon}</i><div class="tst-text"><b>${title}</b><span>${text}</span></div><button class="tst-x" type="button" aria-label="Tutup">×</button></div>`).join('');
+        fan(false);
+      }
+      tst.toggleAttribute('data-show', show);
+    }
+    tst.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') fan(true); });
+    tst.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') fan(false); });
+    tst.addEventListener('click', e => {
+      const x = e.target.closest('.tst-x');
+      if (!x) return fan(true);
+      x.parentElement.remove();
+      if (!tst.children.length) tst.removeAttribute('data-show');
+      layout();
+    });
+    document.addEventListener('pointerdown', e => { if (!tst.contains(e.target)) fan(false); });
+
     const track = document.querySelector('.wks-track');
     const out = document.querySelector('.wks-value');
     const N = 32;
@@ -56,6 +118,7 @@
     function set(v) {
       value = Math.round(Math.min(100, Math.max(0, v)));
       out.textContent = value;
+      toasts(value >= 1 && value <= 13);
       track.setAttribute('aria-valuenow', value);
       bars.forEach((b, i) => b.toggleAttribute('data-on', value > 0 && i <= value / 100 * (N - 1)));
       if (!frame) frame = requestAnimationFrame(draw);
