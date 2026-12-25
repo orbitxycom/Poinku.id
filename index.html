@@ -42,6 +42,23 @@
   .tst[data-open] { height: 208px; }
   .tst .tst-toast { height: 64px; transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, box-shadow 220ms ease; }
   @media (prefers-reduced-motion: reduce) { .tst, .tst .tst-toast { transition: none; } }
+  .tst { top: calc(50% - 37px); width: min(290px, calc(100% - 32px)); height: 74px; --tst-r: 13px; }
+  .tst[data-open] { height: 178px; }
+  .tst .tst-toast { height: 54px; gap: 10px; padding: 0 8px 0 12px; }
+  .tst .tst-text b { font-size: 13px; line-height: 16px; }
+  .tst .tst-text span { font-size: 12px; line-height: 15px; }
+  .tst .tst-x { width: 24px; height: 24px; }
+  @media (max-width: 1000px) { .tst { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } }
+  .lanjut { height: 48px; width: min(280px, calc(100% - 48px)); border: 0; border-radius: 999px; background: #fff; color: #000; font: 600 16px system-ui, sans-serif; cursor: pointer; transition: opacity 200ms ease, scale 160ms ease; }
+  .lanjut:active { scale: 0.97; }
+  .lanjut:disabled { opacity: 0.3; cursor: not-allowed; scale: 1; }
+  .lanjut:focus-visible { outline: 2px solid #2231dd; outline-offset: 4px; }
+  .tst { top: calc(16px + env(safe-area-inset-top, 0px)); bottom: auto; width: min(320px, calc(100% - 32px)); height: 80px; --tst-r: 14px; }
+  .tst[data-open] { height: 196px; }
+  .tst .tst-toast { height: 60px; }
+  .tst .tst-text b { font-size: 14px; line-height: 17px; }
+  .tst .tst-text span { font-size: 13px; line-height: 16px; }
+  @media (max-width: 1000px) { .tst { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto; } }
 </style>
 </head>
 <body>
@@ -52,6 +69,7 @@
       <div class="wks-track" role="slider" tabindex="0" aria-label="Usia" aria-valuemin="0" aria-valuemax="100"></div>
       <output class="wks-value"></output>
     </div>
+    <button class="lanjut" type="button">Lanjutkan</button>
   </main>
   <script>
     const tst = document.querySelector('.tst');
@@ -67,7 +85,7 @@
       [...tst.children].forEach((t, i) => {
         t.style.zIndex = 3 - i;
         t.toggleAttribute('data-front', i === 0);
-        t.style.transform = open ? `translateY(${i * 72}px)` : `translateY(${i * 10}px) scale(${1 - i * 0.05})`;
+        t.style.transform = open ? `translateY(${i * 68}px)` : `translateY(${i * 8}px) scale(${1 - i * 0.05})`;
       });
     }
     function fan(open) { tst.toggleAttribute('data-open', open); layout(); }
@@ -91,6 +109,8 @@
     });
     document.addEventListener('pointerdown', e => { if (!tst.contains(e.target)) fan(false); });
 
+    const lanjut = document.querySelector('.lanjut');
+    lanjut.addEventListener('click', () => document.dispatchEvent(new CustomEvent('lanjutkan', { detail: { usia: value } })));
     const track = document.querySelector('.wks-track');
     const out = document.querySelector('.wks-value');
     const N = 32;
@@ -119,6 +139,7 @@
       value = Math.round(Math.min(100, Math.max(0, v)));
       out.textContent = value;
       toasts(value >= 1 && value <= 13);
+      lanjut.disabled = value <= 13;
       track.setAttribute('aria-valuenow', value);
       bars.forEach((b, i) => b.toggleAttribute('data-on', value > 0 && i <= value / 100 * (N - 1)));
       if (!frame) frame = requestAnimationFrame(draw);
