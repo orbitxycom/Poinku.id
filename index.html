@@ -1,162 +1,17 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Halaman hitam</title>
-<meta name="claude:search" content="Halaman web hitam polos yang memenuhi layar HP dan desktop. Kanvas kosong sebagai titik awal untuk ditambahi konten.">
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&display=swap');
-  h1 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(34px, 8vw, 64px); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; padding: 0 20px 4px; text-wrap: balance; background: linear-gradient(180deg, #fff 35%, #8d8f98); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  :root { color-scheme: dark; }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; background: #000; }
-  main { min-height: 100%; width: 100%; display: grid; place-items: center; align-content: center; gap: 24px; text-align: center; color: #fff; font-family: system-ui, sans-serif; --fill-on: #fff; --fill-slab: #000; }
-  .wks { display: flex; align-items: center; gap: 16px; padding: 16px; color: var(--fill-on, #17181a); }
-  .wks-track { display: flex; align-items: center; gap: 4px; height: 48px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; border-radius: 6px; }
-  .wks-track:focus-visible { outline: 2px solid #2231dd; outline-offset: 6px; }
-  .wks-bar { flex: none; width: 3px; border-radius: 3px; background: color-mix(in srgb, var(--fill-on, #17181a) 32%, var(--fill-slab, #fff)); transform-origin: 50% 50%; transition: background-color 160ms ease; }
-  .wks-bar[data-on] { background: var(--fill-on, #17181a); }
-  .wks-value { min-width: 3ch; font-size: 14px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--fill-on, #17181a) 72%, var(--fill-slab, #fff)); }
-  .tst { position: relative; font-family: var(--font-ui, system-ui, sans-serif); color: var(--fill-on, var(--ink)); --tst-mute: color-mix(in srgb, var(--fill-on, #17181a) 52%, var(--fill-slab, #ffffff)); --tst-wash: color-mix(in srgb, var(--fill-on, #17181a) 6%, var(--fill-slab, #ffffff)); }
-  .tst-toast { position: absolute; left: 0; top: 0; width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; border-radius: var(--tst-r); background: var(--fill-slab, #ffffff); transform-origin: 50% 0; transition: background-color 220ms ease, box-shadow 220ms ease; }
-  .tst:not([data-open]) .tst-toast:not([data-front]) { background: color-mix(in srgb, var(--fill-on, #17181a) 6%, var(--fill-slab, #ffffff)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--fill-on, #17181a) 6%, transparent); }
-  [data-stroke="on"] .tst-toast { box-shadow: 0 0 0 1px var(--pane-edge); }
-  .tst-toast > * { transition: opacity 220ms ease; }
-  .tst:not([data-open]) .tst-toast:not([data-front]) > * { opacity: 0; }
-  .tst-icon { flex: none; display: grid; place-items: center; }
-  .tst-toast[data-kind="success"] .tst-icon { color: #1f9d55; }
-  .tst-toast[data-kind="error"] .tst-icon { color: #e5484d; }
-  .tst-toast[data-kind="warning"] .tst-icon { color: #e09a12; }
-  .tst-toast[data-kind="info"] .tst-icon { color: var(--tst-mute); }
-  .tst-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .tst-text b { font-size: 14px; font-weight: 500; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
-  .tst-text span { font-size: 13px; line-height: 17px; color: var(--tst-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0em; }
-  .tst-act { flex: none; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--tst-wash); color: inherit; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: scale 160ms cubic-bezier(0.22, 1, 0.36, 1); letter-spacing: 0em; }
-  .tst-act:active { scale: 0.96; }
-  .tst-x { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 999px; background: none; color: var(--tst-mute); cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
-  .tst-x:hover { background: var(--tst-wash); color: var(--fill-on, var(--ink)); }
-  .tst-act:focus-visible, .tst-x:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--signal, #2231dd); }
-  .tst { position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); right: 16px; width: min(360px, calc(100% - 32px)); height: 84px; text-align: left; --fill-on: #fff; --fill-slab: #1c1d20; --tst-r: 16px; z-index: 5; transform: translateX(calc(100% + 24px)); visibility: hidden; transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 420ms; }
-  .tst[data-show] { transform: none; visibility: visible; transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
-  .tst[data-open] { height: 208px; }
-  .tst .tst-toast { height: 64px; transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, box-shadow 220ms ease; }
-  @media (prefers-reduced-motion: reduce) { .tst, .tst .tst-toast { transition: none; } }
-  .tst { top: calc(50% - 37px); width: min(290px, calc(100% - 32px)); height: 74px; --tst-r: 13px; }
-  .tst[data-open] { height: 178px; }
-  .tst .tst-toast { height: 54px; gap: 10px; padding: 0 8px 0 12px; }
-  .tst .tst-text b { font-size: 13px; line-height: 16px; }
-  .tst .tst-text span { font-size: 12px; line-height: 15px; }
-  .tst .tst-x { width: 24px; height: 24px; }
-  @media (max-width: 1000px) { .tst { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } }
-  .lanjut { height: 48px; width: min(280px, calc(100% - 48px)); border: 0; border-radius: 999px; background: #fff; color: #000; font: 600 16px system-ui, sans-serif; cursor: pointer; transition: opacity 200ms ease, scale 160ms ease; }
-  .lanjut:active { scale: 0.97; }
-  .lanjut:disabled { opacity: 0.3; cursor: not-allowed; scale: 1; }
-  .lanjut:focus-visible { outline: 2px solid #2231dd; outline-offset: 4px; }
-  .tst { top: calc(16px + env(safe-area-inset-top, 0px)); bottom: auto; width: min(320px, calc(100% - 32px)); height: 80px; --tst-r: 14px; }
-  .tst[data-open] { height: 196px; }
-  .tst .tst-toast { height: 60px; }
-  .tst .tst-text b { font-size: 14px; line-height: 17px; }
-  .tst .tst-text span { font-size: 13px; line-height: 16px; }
-  @media (max-width: 1000px) { .tst { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto; } }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BekkiLabs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&display=swap" rel="stylesheet">
+  <style>
+    .brand { position: fixed; top: 24px; left: 24px; color: #000; font: 700 28px "Bricolage Grotesque", system-ui, sans-serif; }
+    :root { color-scheme: light; }
+    html, body { margin: 0; width: 100%; height: 100%; min-height: 100vh; background: #fff; }
+  </style>
 </head>
 <body>
-  <div class="tst" aria-live="polite"></div>
-  <main>
-    <h1>Berapa usiamu?</h1>
-    <div class="wks">
-      <div class="wks-track" role="slider" tabindex="0" aria-label="Usia" aria-valuemin="0" aria-valuemax="100"></div>
-      <output class="wks-value"></output>
-    </div>
-    <button class="lanjut" type="button">Lanjutkan</button>
-  </main>
-  <script>
-    const tst = document.querySelector('.tst');
-    const notes = [
-      ['warning', '!', 'Usia kamu 1–13 tahun', 'Kamu perlu izin orang tua.'],
-      ['info', 'i', 'Ajak orang tua', 'Minta mereka menemani daftar.'],
-      ['error', '×', 'Belum bisa lanjut sendiri', 'Tunggu persetujuan dulu.']
-    ];
-    let young = false;
-
-    function layout() {
-      const open = tst.hasAttribute('data-open');
-      [...tst.children].forEach((t, i) => {
-        t.style.zIndex = 3 - i;
-        t.toggleAttribute('data-front', i === 0);
-        t.style.transform = open ? `translateY(${i * 68}px)` : `translateY(${i * 8}px) scale(${1 - i * 0.05})`;
-      });
-    }
-    function fan(open) { tst.toggleAttribute('data-open', open); layout(); }
-    function toasts(show) {
-      if (show === young) return;
-      young = show;
-      if (show) {
-        tst.innerHTML = notes.map(([kind, icon, title, text]) => `<div class="tst-toast" data-kind="${kind}"><i class="tst-icon" aria-hidden="true" style="font-style:normal;font-weight:700;width:16px">${icon}</i><div class="tst-text"><b>${title}</b><span>${text}</span></div><button class="tst-x" type="button" aria-label="Tutup">×</button></div>`).join('');
-        fan(false);
-      }
-      tst.toggleAttribute('data-show', show);
-    }
-    tst.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') fan(true); });
-    tst.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') fan(false); });
-    tst.addEventListener('click', e => {
-      const x = e.target.closest('.tst-x');
-      if (!x) return fan(true);
-      x.parentElement.remove();
-      if (!tst.children.length) tst.removeAttribute('data-show');
-      layout();
-    });
-    document.addEventListener('pointerdown', e => { if (!tst.contains(e.target)) fan(false); });
-
-    const lanjut = document.querySelector('.lanjut');
-    lanjut.addEventListener('click', () => document.dispatchEvent(new CustomEvent('lanjutkan', { detail: { usia: value } })));
-    const track = document.querySelector('.wks-track');
-    const out = document.querySelector('.wks-value');
-    const N = 32;
-    const bars = Array.from({ length: N }, () => {
-      const b = document.createElement('span');
-      b.className = 'wks-bar';
-      return track.appendChild(b);
-    });
-    const heights = new Array(N).fill(14);
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let value = 50, frame = 0;
-
-    function draw() {
-      const head = value / 100 * (N - 1);
-      let moving = false;
-      bars.forEach((b, i) => {
-        const target = 14 + 20 * Math.exp(-((i - head) ** 2) / 8);
-        heights[i] += (target - heights[i]) * (still ? 1 : 0.18);
-        if (Math.abs(target - heights[i]) > 0.1) moving = true;
-        b.style.height = heights[i] + 'px';
-      });
-      frame = moving ? requestAnimationFrame(draw) : 0;
-    }
-
-    function set(v) {
-      value = Math.round(Math.min(100, Math.max(0, v)));
-      out.textContent = value;
-      toasts(value >= 1 && value <= 13);
-      lanjut.disabled = value <= 13;
-      track.setAttribute('aria-valuenow', value);
-      bars.forEach((b, i) => b.toggleAttribute('data-on', value > 0 && i <= value / 100 * (N - 1)));
-      if (!frame) frame = requestAnimationFrame(draw);
-    }
-
-    function fromPointer(e) {
-      const r = track.getBoundingClientRect();
-      set((e.clientX - r.left) / r.width * 100);
-    }
-
-    track.addEventListener('pointerdown', e => { track.setPointerCapture(e.pointerId); fromPointer(e); });
-    track.addEventListener('pointermove', e => { if (track.hasPointerCapture(e.pointerId)) fromPointer(e); });
-    track.addEventListener('keydown', e => {
-      const next = { ArrowLeft: value - 1, ArrowDown: value - 1, ArrowRight: value + 1, ArrowUp: value + 1, PageDown: value - 10, PageUp: value + 10, Home: 0, End: 100 }[e.key];
-      if (next !== undefined) { e.preventDefault(); set(next); }
-    });
-    set(value);
-  </script>
+  <div class="brand">BekkiLabs</div>
 </body>
 </html>
